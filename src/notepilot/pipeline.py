@@ -16,7 +16,7 @@ from pathlib import Path
 from notepilot.audio.preprocess import PREPROCESS_VERSION, encode_for_upload, to_canonical_wav
 from notepilot.audio.validate import validate_media
 from notepilot.config import Settings
-from notepilot.errors import ProviderError, QuotaExceededError, RateLimitedError
+from notepilot.errors import InsufficientMemoryError, ProviderError, QuotaExceededError, RateLimitedError
 from notepilot.hashing import stable_key
 from notepilot.ledger import Ledger, free_tier_limits, list_price
 from notepilot.schemas import (
@@ -48,6 +48,8 @@ def _cache_key(source_sha: str, provider: SpeechToTextProvider, options: Transcr
             "model": provider.resolve_model(options),
             "options": options.model_dump(),
             "fake_script": getattr(provider, "script", None),
+            # engine identity for local models: repo, revision, full decoding configuration
+            "engine": provider.cache_identity(options) if hasattr(provider, "cache_identity") else None,
         }
     )
 
@@ -133,8 +135,13 @@ def transcribe_file(
         ledger.record(_ledger_entry(provider, model, "rate_limited", media.duration_seconds, 0.0,
                                     1, note=str(exc)[:300]))
         raise
+    except InsufficientMemoryError as exc:
+        ledger.record(_ledger_entry(provider, model, "error", media.duration_seconds, 0.0, 0,
+                                    note=f"InsufficientMemoryError: {str(exc)[:250]}"))
+        raise
     except ProviderError as exc:
-        ledger.record(_ledger_entry(provider, model, "error", media.duration_seconds, 0.0, 1,
+        ledger.record(_ledger_entry(provider, model, "error", media.duration_seconds, 0.0,
+                                    1 if provider.is_cloud else 0,
                                     note=f"{type(exc).__name__}: {str(exc)[:250]}"))
         raise
     latency = time.perf_counter() - t0
@@ -152,6 +159,7 @@ def transcribe_file(
             is_cloud=provider.is_cloud,
             options=options,
             upload_format=upload_format,
+            engine_config=result.engine_config,
             started_at=started,
             finished_at=utc_now(),
             latency_seconds=round(latency, 3),

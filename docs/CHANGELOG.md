@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.0 - 2026-12-10 (P1-T2, in progress; not yet run on the laptop)
+
+Added
+- `local-whisper` provider: faster-whisper 1.2.1, CPU INT8, baseline `lw-baseline-1`, isolated worker process per job, network blocked in the worker, memory pre-check (exit code 7), missing-model error with download command (exit code 8).
+- `notepilot models list | download | verify`: explicit, approval-gated downloads into `./models` with repository, revision, file sizes and SHA-256 recorded in model-info.json.
+- `notepilot benchmark` and `notepilot integrity` (ISS-010), `notepilot sysinfo`.
+- Windows PowerShell scripts (`scripts/windows/`) and hash-pinned lock files (`requirements/`).
+- Transcript schema 1.1.0 (optional `provider_run.engine_config`).
+- Tests: 109 (was 77).
+
 ## Unreleased - 2026-12-10 (Orchestrator Review 006)
 
 Documentation

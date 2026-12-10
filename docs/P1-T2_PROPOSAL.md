@@ -5,7 +5,7 @@
 | Document ID | NP-DOC-P1T2 |
 | Version | 0.1 (Draft) |
 | Date | 2026-12-10 |
-| Status | Approved in principle by Orchestrator Review 006 (D-24 to D-32). Not started. Implementation pending P1-T1 source-code review and environment authorisation. |
+| Status | Approved in principle by Orchestrator Review 006 (D-24 to D-32). In implementation since 2026-12-10 after owner clearances (DECISION_LOG.md section 5). |
 | Precondition | Orchestrator review of the P1-T1 source-code bundle is complete |
 
 ## 1. Objective

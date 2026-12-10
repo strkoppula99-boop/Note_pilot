@@ -26,6 +26,7 @@ def _env_int(name: str, default: int) -> int:
 @dataclass(frozen=True)
 class Settings:
     data_dir: Path = field(default_factory=lambda: Path("data"))
+    models_dir: Path = field(default_factory=lambda: Path("models"))
     ffmpeg: str = "ffmpeg"
     ffprobe: str = "ffprobe"
     max_file_bytes: int = 2 * 1024**3  # 2 GiB
@@ -37,6 +38,7 @@ class Settings:
     def from_env(cls, data_dir: Path | None = None) -> Settings:
         return cls(
             data_dir=Path(data_dir or os.environ.get("NOTEPILOT_DATA_DIR", "data")),
+            models_dir=Path(os.environ.get("NOTEPILOT_MODELS_DIR", "models")),
             ffmpeg=os.environ.get("NOTEPILOT_FFMPEG", "ffmpeg"),
             ffprobe=os.environ.get("NOTEPILOT_FFPROBE", "ffprobe"),
             max_file_bytes=_env_int("NOTEPILOT_MAX_FILE_BYTES", 2 * 1024**3),

@@ -33,6 +33,7 @@ class ProviderResult:
     billed_audio_seconds: float
     request_count: int
     raw_response: dict[str, Any]
+    engine_config: dict[str, Any] | None = None
 
 
 class SpeechToTextProvider(ABC):

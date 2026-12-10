@@ -76,3 +76,20 @@ The P1-T2 proposal (docs/P1-T2_PROPOSAL.md) is approved in principle. Implementa
 | D-30 | A reproducible baseline configuration is fixed first. Vocabulary prompting, aggressive noise reduction and other accuracy optimisations are not introduced until the baseline is measured. | Approved |
 | D-31 | Lossy compression is not used for local inference without a demonstrated benefit. (P1-T1 already passes the canonical WAV to providers that have no upload limit.) | Approved |
 | D-32 | A project-specific virtual environment is used; system-wide Python packages are not modified. | Approved |
+
+## 5. Product owner clearances and P1-T2 implementation decisions (2026-12-10)
+
+Clearances given by the product owner in session on 2026-12-10:
+- The independent P1-T1 source-code review is complete with no blocking findings (as reported by the product owner; the review record itself is not held in this repository).
+- The laptop is a personal device. One dedicated NotePilot project folder is authorised.
+- Windows installation, tests and benchmarks are run by the owner using PowerShell scripts prepared in `scripts/windows/`.
+- Download of Whisper Base (Systran/faster-whisper-base, 148 MB) is approved. Small and Tiny are not approved yet.
+- FFmpeg is provided as a portable copy inside the project folder (`tools/ffmpeg`), not installed system-wide.
+
+| ID | Decision | Status |
+|---|---|---|
+| D-33 | Baseline configuration `lw-baseline-1`: faster-whisper 1.2.1 defaults except device=cpu, compute_type=int8, temperature=0.0 only (the library default is a fallback list whose higher values sample randomly, so runs would not be repeatable), word_timestamps=True. No prompt, no VAD, no noise reduction. | Proposed for review |
+| D-34 | Every local transcription runs in a separate worker process. Native memory is returned to the OS when the job ends; the worker blocks network access and forces Hugging Face offline mode. | Implemented; for review |
+| D-35 | Transcript schema 1.1.0 adds optional `provider_run.engine_config`. 1.0.0 files still load. | Implemented; for review |
+| D-36 | Windows dependencies are installed from hash-pinned lock files (`requirements/win-py311.lock`, `win-py312.lock`, `win-py313.lock`), wheels only. | Implemented; for review |
+| D-37 | Model download approval is enforced in code (`localmodels.CATALOG[...].approved`). Only Base is enabled. | Implemented |

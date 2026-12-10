@@ -64,3 +64,20 @@ def test_ledger_and_providers(run, media_dir):
     assert code == 0 and data["summary"][0]["provider"] == "fake" and len(data["recent"]) == 1
     code, out, _ = run("providers")
     assert code == 0 and "7200 audio s/h" in out and "28800 audio s/day" in out
+
+
+def test_local_whisper_without_model_exit_8(run, media_dir):
+    code, _, err = run("transcribe", str(media_dir / "tone.wav"), "--provider", "local-whisper", "--model", "base")
+    assert code == 8 and "notepilot models download base --yes" in err
+
+
+def test_models_list_and_unapproved_download(run):
+    code, out, _ = run("models", "list")
+    assert code == 0 and "approved=True" in out and "not installed" in out
+    code, _, err = run("models", "download", "small", "--yes")
+    assert code == 1 and "not been approved" in err
+
+
+def test_sysinfo(run):
+    code, out, _ = run("sysinfo")
+    assert code == 0 and "packages" in json.loads(out)

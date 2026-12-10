@@ -15,7 +15,9 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-SCHEMA_VERSION = "1.0.0"
+SCHEMA_VERSION = "1.1.0"
+# 1.1.0 (P1-T2): ProviderRun.engine_config added (optional). 1.0.0 files still load.
+SUPPORTED_TRANSCRIPT_VERSIONS = ("1.0.0", "1.1.0")
 
 
 def utc_now() -> datetime:
@@ -85,13 +87,16 @@ class ProviderRun(_Model):
     is_cloud: bool
     options: TranscriptionOptions
     upload_format: str | None = None
+    #: full engine configuration for reproducibility (local models: repo, revision,
+    #: device, compute type, threads, beam size, language, VAD, word timestamps, prompt)
+    engine_config: dict[str, Any] | None = None
     started_at: datetime
     finished_at: datetime
     latency_seconds: float = Field(ge=0)
 
 
 class Transcript(_Model):
-    schema_version: Literal["1.0.0"] = SCHEMA_VERSION
+    schema_version: Literal["1.0.0", "1.1.0"] = SCHEMA_VERSION
     transcript_id: str
     source: MediaInfo
     preprocess_version: str
@@ -138,7 +143,7 @@ class LedgerEntry(_Model):
 
 
 class WerResult(_Model):
-    schema_version: Literal["1.0.0"] = SCHEMA_VERSION
+    schema_version: Literal["1.0.0"] = "1.0.0"
     wer: float = Field(ge=0)
     cer: float = Field(ge=0)
     hits: int

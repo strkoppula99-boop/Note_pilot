@@ -2,7 +2,7 @@
 
 Personal, local-first meeting assistant. Current state: P1-T1 transcription foundation (version 0.1.0). It validates and normalises recordings, transcribes them through a provider interface, records usage in a local ledger and scores transcripts with WER.
 
-There is no real local speech recogniser yet. The `fake` provider is deterministic test output, and the `groq` provider is a cloud service that is off unless you pass `--allow-cloud`.
+The `local-whisper` provider (faster-whisper, CPU) runs offline once a model has been downloaded explicitly. The `fake` provider is deterministic test output, and the `groq` provider is a cloud service that is off unless you pass `--allow-cloud`.
 
 ## Requirements
 
@@ -30,11 +30,18 @@ notepilot transcribe meeting.m4a --provider groq --allow-cloud --language en
 notepilot wer --ref ref.txt --hyp output/meeting.transcript.json
 notepilot ledger --recent 10
 notepilot providers
+notepilot models list
+notepilot models download base            # shows the plan; add --yes to download (Base is the only approved size)
+notepilot transcribe meeting.m4a --provider local-whisper --model base   # offline, CPU
+notepilot benchmark --manifest eval/datasets/pilot/manifest.json --model base
+notepilot integrity
 ```
+
+On Windows, use the scripts in `scripts/windows/` (see its README).
 
 Groq use needs `GROQ_API_KEY` in the environment. Use it only for recordings you are authorised to send outside your PC. Enable Zero Data Retention in the Groq console first.
 
-Exit codes: 0 ok, 1 other, 2 invalid input, 3 cloud consent required, 4 quota or rate limit, 5 provider error, 6 FFmpeg problem.
+Exit codes: 0 ok, 1 other, 2 invalid input, 3 cloud consent required, 4 quota or rate limit, 5 provider error, 6 FFmpeg problem, 7 insufficient memory, 8 local model not installed.
 
 ## Local data
 

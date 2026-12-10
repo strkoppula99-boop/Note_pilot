@@ -58,4 +58,4 @@ def media_dir(tmp_path_factory) -> Path:
 
 @pytest.fixture()
 def settings(tmp_path) -> Settings:
-    return Settings(data_dir=tmp_path / "data")
+    return Settings(data_dir=tmp_path / "data", models_dir=tmp_path / "models")

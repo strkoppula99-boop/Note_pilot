@@ -34,7 +34,7 @@ def _transcript(segments):
 def test_schema_version_and_roundtrip():
     t = _transcript([Segment(id="S0001", start=0, end=1, text="hello",
                              words=[Word(text="hello", start=0, end=1)])])
-    assert t.schema_version == SCHEMA_VERSION == "1.0.0"
+    assert t.schema_version == SCHEMA_VERSION == "1.1.0"
     again = Transcript.model_validate_json(t.model_dump_json())
     assert again == t and again.text == "hello"
 
@@ -65,6 +65,13 @@ def test_unsorted_and_duplicate_segments_rejected():
 def test_unknown_fields_forbidden():
     with pytest.raises(ValidationError):
         Segment(id="S0001", start=0, end=1, text="x", owner="invented")
+
+
+def test_version_1_0_0_files_still_load():
+    data = _transcript([]).model_dump()
+    data["schema_version"] = "1.0.0"
+    data["provider_run"].pop("engine_config")
+    assert Transcript.model_validate(data).schema_version == "1.0.0"
 
 
 def test_wrong_schema_version_rejected():

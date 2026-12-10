@@ -25,6 +25,13 @@ Two different things are tested in this project and they shall be reported separ
 
 A passing test suite is not evidence of transcription accuracy, and a WER figure computed from fake-provider output is not a model result.
 
+## 2a. Implemented in P1-T2 (not yet run on real speech)
+
+- `notepilot benchmark`: cold and warm runs in a fresh worker process per item, no transcript cache, raw and normalised WER, term recall, timestamp error against hand-marked times, hallucinated and missing speech against reference speech regions, load time, RTF, peak memory of the worker process tree (sampled every 100 ms) and OS peak (Windows peak working set), memory after release, warnings and errors.
+- Real-model and test-double results are labelled `result_kind` and kept apart; test doubles cannot write to `eval/results`.
+- `notepilot integrity`: ISS-010 timeline check (see ISSUE_TRACKER.md).
+- Dataset manifest format: `eval/datasets/README.md`.
+
 ## 3. Planned measurements (P1-T2 onward)
 
 | Metric | Method | Engineering target (not a claim) |

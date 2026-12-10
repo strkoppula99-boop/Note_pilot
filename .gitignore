@@ -21,3 +21,11 @@ data/
 *.webm
 *.sqlite3
 eval/datasets/**/audio/
+
+# Local models (downloaded explicitly; never committed)
+models/
+# Benchmark outputs may contain transcripts of test recordings
+eval/results/
+eval/datasets/**/*.wav
+eval/datasets/**/*.mp3
+eval/datasets/**/*.m4a

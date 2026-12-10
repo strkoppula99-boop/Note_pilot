@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "notepilot"
-version = "0.1.0"
+version = "0.2.0"
 description = "NotePilot AI - local-first personal meeting assistant (P1-T1: transcription foundation)"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -17,6 +17,8 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
+# Local speech recognition (P1-T2). On Windows install from requirements/win-py3XX.lock (hash-pinned).
+local = ["faster-whisper==1.2.1", "psutil==7.2.2"]
 
 [project.scripts]
 notepilot = "notepilot.cli:main"

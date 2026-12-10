@@ -60,6 +60,18 @@ class RateLimitedError(ProviderError):
         self.retry_after_seconds = retry_after_seconds
 
 
+class InsufficientMemoryError(NotePilotError):
+    """Not enough free RAM to load or run a local model. No artefacts are written."""
+
+    exit_code = 7
+
+
+class ModelNotInstalledError(NotePilotError):
+    """A local model is required but has not been downloaded. Never auto-downloaded."""
+
+    exit_code = 8
+
+
 class QuotaExceededError(NotePilotError):
     """The local free-tier quota guard refused the request before sending it."""
 

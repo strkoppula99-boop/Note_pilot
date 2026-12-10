@@ -1,0 +1,31 @@
+{
+  "dataset_id": "pilot",
+  "version": "1",
+  "reference_verified_by": "product owner, listened word by word on 2026-12-__",
+  "items": [
+    {
+      "id": "clear-01",
+      "audio": "clear-01.wav",
+      "reference": "clear-01.txt",
+      "categories": ["clear-english", "technical-terms"],
+      "language": "en",
+      "terms": ["faster-whisper", "Kubernetes", "PostgreSQL"],
+      "speech_regions": [[0.4, 58.2]],
+      "timestamp_marks": [{"text": "Kubernetes", "time": 12.3}, {"text": "deadline", "time": 41.0}],
+      "consent": "Owner's own voice, recorded for NotePilot testing",
+      "licence": "Owner",
+      "confidential": false
+    },
+    {
+      "id": "silent-01",
+      "audio": "silent.wav",
+      "reference": null,
+      "categories": ["silent"],
+      "language": "en",
+      "speech_regions": [],
+      "consent": "Generated noise, no speech",
+      "licence": "Generated",
+      "confidential": false
+    }
+  ]
+}
