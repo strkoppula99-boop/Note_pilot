@@ -45,3 +45,18 @@ These were raised in the Phase 0 assessment ("NotePilot AI - Phase 0 architectur
 | D-21 | Speech-to-text candidates: local faster-whisper (tiny/base/small INT8 on CPU; larger models on GPU only if benchmarked) and Groq free-tier Whisper Large v3 / v3 Turbo. Only these two Groq models are on the approved list in code. | Proposed | Brief, Mode A and Mode B |
 | D-22 | LLM candidates: Ollama with Qwen3 1.7B or 4B (Q4_K_M) locally. A free Groq LLM may be evaluated only after its free-tier terms are verified. | Proposed | Brief, Mode A and Mode B |
 | D-23 | The application never selects a paid plan or paid model. The ledger records list-price equivalents for audit only. `actual_cost_usd` is always 0. | Approved | Brief, "Never automatically upgrade" |
+
+## 3. Orchestrator Review 005 rulings (2026-12-10)
+
+P1-T1 is provisionally accepted. Final approval is pending independent review of the source-code bundle. The statuses in section 2 are unchanged, and the rulings below apply on top of them.
+
+| ID | Ruling | Condition / follow-up |
+|---|---|---|
+| D-14 to D-18 | Accepted in principle | None stated |
+| D-19 | Conditionally accepted | Review of normalisation (norm-1), jiwer alignment and edge cases |
+| D-20 | Conditionally accepted | Review of audio quality and timestamp preservation for FLAC/Opus upload copies (ISS-010) |
+| D-21 | Accepted for benchmarking only | Not a final model selection |
+| D-22 | Remains proposed; deferred | None |
+| D-23 | Approved | None |
+
+Restrictions added by Review 005 are recorded in SECURITY_REQUIREMENTS.md as SEC-13 to SEC-16.

@@ -36,7 +36,9 @@ GROQ_FREE_TIER: dict[str, FreeTierLimits] = {
         requests_per_day=2000,
         audio_seconds_per_hour=7200,
         audio_seconds_per_day=28800,
-        # 25 MB upload limit on the free plan: secondary source, verify in console.
+        # Direct-upload limit: 25 MB on the free tier (100 MB on the paid dev tier, never used).
+        # Source: https://console.groq.com/docs/speech-to-text, checked 2026-12-10.
+        # Recording length that fits depends on encoding and bitrate; it is not a fixed duration.
         max_upload_bytes=25 * 1000 * 1000,
         min_billed_seconds=10.0,
         source="https://console.groq.com/docs/rate-limits",

@@ -20,5 +20,9 @@
 | SEC-10 | Transcripts shall be treated as untrusted data when passed to an LLM. | Applies from the LLM task |
 | SEC-11 | Before any live Groq use, Zero Data Retention should be enabled in the Groq console. | Pending owner action |
 | SEC-12 | Tests shall not make network connections. | Met: socket guard in `tests/conftest.py` |
+| SEC-13 | Project operations shall be restricted to the authorised NotePilot project directory. Unrelated personal or employer files, including Azure credentials, credential folders and folders such as `workhive-secrets`, shall not be accessed. (Review 005) | Met to date: no folder on the owner's PC has been accessed; work is in the cloud workspace only |
+| SEC-14 | Existing credentials shall not be used merely because they are accessible. (Review 005) | Met: only `GROQ_API_KEY` supplied explicitly by the owner is read |
+| SEC-15 | Confidential meeting recordings shall not be inspected. (Review 005) | Met: no recordings received or opened |
+| SEC-16 | No software shall be installed on the owner's PC until the environment and the installation are explicitly authorised. (Review 005) | Met: nothing installed |
 
 Known risk: local files under `data/` and `output/` are not encrypted (ISS-005). On a personal PC with disk encryption (BitLocker) this is acceptable for personal use [Assumption - Subject to Verification of BitLocker status].

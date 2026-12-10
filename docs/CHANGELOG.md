@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased - 2026-12-10 (Orchestrator Review 005 corrections)
+
+Documentation
+- Groq upload limit now cites the primary source (console.groq.com/docs/speech-to-text): 25 MB free tier, 100 MB developer tier. ISS-004 closed.
+- Removed the fixed recording-duration estimate for the upload limit (ISS-002); the limit depends on encoding and bitrate.
+- Separated software pipeline correctness from transcription accuracy (EVALUATION_FRAMEWORK.md section 2, ISS-011).
+- Recorded Review 005 rulings (DECISION_LOG.md section 3) and restrictions SEC-13 to SEC-16.
+- Added ISS-010 (timestamp offset and quality of FLAC/Opus upload copies, to be tested).
+- Added docs/P1-T2_PROPOSAL.md.
+
+Code
+- `limits.py`: comment only (source URL for the 25 MB limit). No behaviour change.
+
 ## 0.1.0 - 2026-12-10 (P1-T1, not released)
 
 Added

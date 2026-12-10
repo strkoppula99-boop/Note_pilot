@@ -23,8 +23,8 @@
 
 | Stage | Candidate | Size on disk | Expected fit on 8 GB RAM / 4 GB VRAM | Licence | Basis |
 |---|---|---|---|---|---|
-| STT | faster-whisper `small` INT8, CPU | about 0.5 GB [Assumption] | Fits. Published benchmark: 1477 MB RAM and 1 m 42 s for 13 min of audio on an 8-thread i7-12700K. A laptop CPU will be slower. | MIT | faster-whisper README |
-| STT | faster-whisper `base`, `tiny` INT8, CPU | smaller | Fits easily; lower accuracy expected | MIT | |
+| STT | faster-whisper `small` INT8, CPU (Systran/faster-whisper-small) | 486 MB (Hugging Face listing, checked 2026-12-10) | Fits. Published benchmark: 1477 MB RAM and 1 m 42 s for 13 min of audio on an 8-thread i7-12700K. A laptop CPU will be slower. | MIT | faster-whisper README |
+| STT | faster-whisper `base`, `tiny` INT8, CPU (Systran/faster-whisper-base, -tiny) | 148 MB, 78.2 MB (Hugging Face listings) | Expected to fit; lower accuracy expected. Not measured. | MIT | |
 | STT | faster-whisper `large-v3-turbo` INT8 on GPU | about 1.6 GB [Assumption] | Possibly fits in 4 GB VRAM. Published large-v2 INT8 GPU use was 2926 MB; turbo has fewer decoder layers. Must be measured. | MIT (model weights per OpenAI release) | faster-whisper README [Pending Technical Validation] |
 | STT | `distil-large-v3` / `small.en` | - | Candidates for English-only speed tests | MIT [Assumption] | |
 | Diarization | pyannote community-1 | - | CPU run time for a 1 h meeting unknown; PyTorch install is large. GPU path may fit. | CC-BY-4.0 (attribution) | Phase 0 research |
@@ -46,7 +46,10 @@
 | Models | whisper-large-v3-turbo, whisper-large-v3 | console.groq.com/docs/rate-limits |
 | Free-tier limits | 20 requests/min, 2,000 requests/day, 7,200 audio s/hour, 28,800 audio s/day | console.groq.com/docs/rate-limits |
 | Minimum billed length | 10 s per request | groq.com pricing notes |
-| Upload limit on free plan | 25 MB [Assumption - secondary source] | ISS-004 |
+| Direct-upload file size limit | 25 MB on the free tier; 100 MB on the developer (paid) tier, which is not used | console.groq.com/docs/speech-to-text |
+| Recording length per request | Not fixed. It depends on the file size after encoding: 16 kHz mono PCM WAV uses about 1.9 MB per minute, while FLAC and Opus are smaller by amounts that depend on the audio content. The code checks the actual encoded file size, not the duration. | Derived from file size limit |
+| Larger files | Groq accepts a `url` parameter for files above the upload limit. Not used: it would require publishing meeting audio at a reachable URL. Chunking is planned instead (ISS-002). | console.groq.com/docs/speech-to-text |
+| Accepted formats | flac, mp3, mp4, mpeg, mpga, m4a, ogg, wav, webm; only the first audio track is transcribed | console.groq.com/docs/speech-to-text |
 | Data retention | Groq documents a self-serve Zero Data Retention setting in Data Controls. Secondary sources describe limited logging for abuse investigation and no training on API data. | console.groq.com/docs/your-data [default retention wording to be confirmed] |
 
 Free tiers can change or end without notice. Mode A must always work on its own.

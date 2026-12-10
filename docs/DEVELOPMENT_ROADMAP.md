@@ -19,17 +19,8 @@ Each task ends at a review gate: orchestrator review, then product owner approva
 | P2 | Local meeting history in SQLite; search (FTS5); Q&A with citations; stand-up script | Proposed |
 | P3 | Windows desktop capture for Teams (mic + WASAPI loopback), meeting detection, visible indicator, consent prompt | Proposed |
 
-## P1-T2 proposal: local faster-whisper adapter and benchmark
+## P1-T2
 
-Scope:
-1. `FasterWhisperProvider` behind the existing interface. Settings: model size, device (cpu/cuda/auto), compute type (int8, int8_float16, float16), beam size, VAD filter on/off.
-2. Load the model per run and release it afterwards; record peak RAM, peak VRAM (if GPU), CPU/GPU utilisation and wall-clock time per run.
-3. A `benchmark` CLI command that runs one or more provider configurations over a dataset manifest and writes a results table (WER, CER, real-time factor, peak memory) to `eval/results/`.
-4. Configurations: tiny/base/small INT8 on CPU; large-v3-turbo on GPU only if the GPU path installs and fits; Groq whisper-large-v3-turbo and whisper-large-v3 (free tier, only with approval).
+The detailed proposal is in docs/P1-T2_PROPOSAL.md (CPU-only INT8; tiny, base and small models; no CUDA/cuDNN; GPU and Groq benchmarking excluded unless separately approved).
 
-Prerequisites (owner approval needed): package installation on the PC; model downloads (each named before download); 3-5 authorised recordings with reference transcripts; approval of the Groq live test with Zero Data Retention enabled.
-
-Acceptance criteria:
-- The same recording gives the same transcript twice (cache), and the adapter works with no network connection.
-- The benchmark table reports measured values only; any configuration that could not run is listed with the reason.
-- Peak memory stays within the limits in TECH_STACK_DECISIONS.md section 3, or the configuration is marked unsuitable.
+An earlier version of this section (same date) proposed GPU and Groq configurations within P1-T2. Orchestrator Review 005 narrowed the task to CPU inference first.

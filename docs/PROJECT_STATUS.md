@@ -13,7 +13,8 @@
 |---|---|
 | Phase 0 assessment (SaaS strategy) | Claude Doc "NotePilot AI - Phase 0 architecture and feasibility assessment". Superseded in part by D-14 to D-23. |
 | Strategy change recorded | docs/DECISION_LOG.md, entries D-14 to D-23 |
-| P1-T1 implementation | Source under `src/notepilot/`. 77 automated tests pass on Python 3.13.18 and 3.11.15 (Linux). |
+| P1-T1 implementation | Source under `src/notepilot/`. 77 automated tests pass on Python 3.13.18 and 3.11.15 (Linux). These tests show software pipeline correctness only, not transcription accuracy (ISS-011). |
+| Orchestrator Review 005 | P1-T1 provisionally accepted; final approval pending independent source-code review. Documentation corrections applied 2026-12-10. |
 
 ## 2. Repository status at the start of this task
 
@@ -52,4 +53,4 @@ No earlier NotePilot repository existed in any location available to the session
 
 ## 6. Next proposed task
 
-P1-T2: local faster-whisper adapter and benchmark against Groq free tier. See DEVELOPMENT_ROADMAP.md. Not started; awaiting approval.
+P1-T2: local faster-whisper provider, CPU-only INT8, with benchmarks. Proposal: docs/P1-T2_PROPOSAL.md. Not started. It cannot start until the orchestrator completes the P1-T1 source-code review and the owner approves the items in section 10 of the proposal.

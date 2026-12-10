@@ -14,7 +14,16 @@
 
 ## 2. Measured results
 
-None. No real speech has been transcribed. The fake provider's WER figures in tests check the tool, not any model.
+None. No real speech has been transcribed.
+
+Two different things are tested in this project and they shall be reported separately:
+
+| Category | What it shows | Evidence so far |
+|---|---|---|
+| Software pipeline correctness | Validation, conversion, caching, schemas, error handling, ledger and WER arithmetic behave as specified | 77 automated tests passed (P1-T1), using generated tones/noise, a deterministic fake provider and mocked HTTP |
+| AI transcription accuracy | How closely a real speech model's output matches a manually verified reference on real speech | Not measured. Starts in P1-T2 with authorised recordings |
+
+A passing test suite is not evidence of transcription accuracy, and a WER figure computed from fake-provider output is not a model result.
 
 ## 3. Planned measurements (P1-T2 onward)
 
