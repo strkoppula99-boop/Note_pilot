@@ -60,3 +60,19 @@ P1-T1 is provisionally accepted. Final approval is pending independent review of
 | D-23 | Approved | None |
 
 Restrictions added by Review 005 are recorded in SECURITY_REQUIREMENTS.md as SEC-13 to SEC-16.
+
+## 4. Orchestrator Review 006 rulings (2026-12-10)
+
+The P1-T2 proposal (docs/P1-T2_PROPOSAL.md) is approved in principle. Implementation stays conditional on the independent P1-T1 source-code review and on product owner authorisation of the development environment.
+
+| ID | Decision | Status |
+|---|---|---|
+| D-24 | faster-whisper is the initial local transcription engine. | Approved in principle |
+| D-25 | CPU-only INT8 inference. | Approved in principle |
+| D-26 | Model order: Base first; Small benchmarked afterwards; Tiny only if hardware constraints justify it. Each download needs separate owner approval. | Approved in principle |
+| D-27 | CUDA, cuDNN, PyTorch and Ollama are not installed in P1-T2 unless a separately approved requirement arises. | Approved |
+| D-28 | Inference runs fully offline after model installation. Local inference cannot fall back to cloud processing. | Approved |
+| D-29 | No live Groq requests in P1-T2. This replaces the optional Groq benchmark mentioned in Review 005 for this task. | Approved |
+| D-30 | A reproducible baseline configuration is fixed first. Vocabulary prompting, aggressive noise reduction and other accuracy optimisations are not introduced until the baseline is measured. | Approved |
+| D-31 | Lossy compression is not used for local inference without a demonstrated benefit. (P1-T1 already passes the canonical WAV to providers that have no upload limit.) | Approved |
+| D-32 | A project-specific virtual environment is used; system-wide Python packages are not modified. | Approved |

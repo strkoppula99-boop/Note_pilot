@@ -15,6 +15,7 @@
 | Strategy change recorded | docs/DECISION_LOG.md, entries D-14 to D-23 |
 | P1-T1 implementation | Source under `src/notepilot/`. 77 automated tests pass on Python 3.13.18 and 3.11.15 (Linux). These tests show software pipeline correctness only, not transcription accuracy (ISS-011). |
 | Orchestrator Review 005 | P1-T1 provisionally accepted; final approval pending independent source-code review. Documentation corrections applied 2026-12-10. |
+| Orchestrator Review 006 | P1-T2 proposal approved in principle (D-24 to D-32). Requirements added to docs/P1-T2_PROPOSAL.md section 1a. Implementation not started: waiting for the P1-T1 source-code review result and environment authorisation. |
 
 ## 2. Repository status at the start of this task
 

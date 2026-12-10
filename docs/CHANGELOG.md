@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased - 2026-12-10 (Orchestrator Review 006)
+
+Documentation
+- Recorded Review 006 rulings D-24 to D-32 (DECISION_LOG.md section 4).
+- Added section 1a to P1-T2_PROPOSAL.md with the review's additional requirements; status set to approved in principle.
+- No code changes.
+
 ## Unreleased - 2026-12-10 (Orchestrator Review 005 corrections)
 
 Documentation

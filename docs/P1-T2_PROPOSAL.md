@@ -5,14 +5,35 @@
 | Document ID | NP-DOC-P1T2 |
 | Version | 0.1 (Draft) |
 | Date | 2026-12-10 |
-| Status | Proposed. Not started. [Pending Approval] |
+| Status | Approved in principle by Orchestrator Review 006 (D-24 to D-32). Not started. Implementation pending P1-T1 source-code review and environment authorisation. |
 | Precondition | Orchestrator review of the P1-T1 source-code bundle is complete |
 
 ## 1. Objective
 
 Add real local speech recognition behind the existing `SpeechToTextProvider` interface, running on CPU with INT8 weights. Measure accuracy, speed and memory on authorised recordings on the owner's laptop. No model is selected as the default until it has been measured on that laptop or equivalent hardware.
 
-Out of scope: GPU, CUDA, cuDNN, diarization, LLM, recording, long-audio chunking, and Groq benchmarking (optional; separate approval).
+Out of scope: GPU, CUDA, cuDNN, PyTorch, Ollama, diarization, LLM, recording, long-audio chunking, and any live Groq request (D-27, D-29).
+
+## 1a. Changes required by Orchestrator Review 006
+
+These items take precedence over any conflicting text in later sections.
+
+1. Baseline first (D-30): no vocabulary prompt, no noise reduction and no other accuracy optimisation in the measured baseline. The "with and without vocabulary prompt" run in section 8 is removed. Prompting may be proposed only after the baseline is reported.
+2. Recorded configuration per run: model repository and resolved revision, device, compute type, CPU threads, beam size, language setting, VAD setting, word-timestamp setting, initial prompt (expected: none).
+3. Model management: an explicit download command only. Record repository, resolved revision, download size and configuration in `models/<size>/model-info.json`. The `models/` folder is excluded from Git. A missing model gives an error with the exact download command. There is no code path from the local provider to any cloud provider.
+4. ISS-010 investigation: generate test audio with known marker positions (tone bursts at exact offsets, with leading silence). Pass the same source through canonical WAV, FLAC and Opus. Measure marker onset offsets and duration differences, and compare transcription WER on the authorised speech recordings for WAV vs FLAC vs Opus input. Local inference keeps using WAV unless a benefit is shown (D-31).
+5. Memory: each model runs in an isolated worker process. Peak memory includes the worker process and its children. Memory is measured after release in the parent and in a warm worker. If release cannot be confirmed, the application always uses one worker process per job.
+6. Generators are fully consumed before the processing timer stops.
+7. Benchmark integrity: fake-provider and real-provider results are written to separate result files and never mixed. Each run records `run_kind` = cold, warm or cache. Cache hits are excluded from timing results, and the benchmark disables the cache by default. The same reference transcripts are used for every model.
+8. Additional benchmark content: silent audio and audio with extended pauses, alongside the categories in section 8.
+9. Additional metrics:
+   - Raw WER (no normalisation) as well as normalised WER (norm-1).
+   - Timestamp accuracy against hand-marked reference times.
+   - Hallucinated speech: words output where the reference has no speech (silent and pause regions).
+   - Missing speech: reference speech regions with no output.
+   - Errors and warnings.
+10. Confidence values (avg_logprob, no_speech_prob, word probability) are recorded but are not reported or used as calibrated accuracy probabilities.
+11. Python version and Windows compatibility are verified before installation. Everything is installed only into a virtual environment inside the project folder (D-32).
 
 ## 2. Provider design
 
