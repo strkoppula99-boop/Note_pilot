@@ -50,7 +50,8 @@ No earlier NotePilot repository existed in any location available to the session
 | Approval to install Python packages and FFmpeg on the owner's PC, and confirmation that the PC is personal, not employer-issued | Product owner |
 | Approval of each model download for P1-T2 (base 148 MB, small 486 MB, tiny 78.2 MB; see P1-T2_PROPOSAL.md section 4) | Product owner |
 | Consented test recordings with reference transcripts | Product owner |
-| Optional: approval of a live Groq free-tier benchmark, with an authorised free-tier account, non-confidential audio and Zero Data Retention switched on (not part of P1-T2 unless approved separately) | Product owner |
+| Independent P1-T1 source-code review result | Orchestrator |
+| Live Groq requests: not authorised in P1-T2 (D-29) | - |
 
 ## 6. Next proposed task
 
