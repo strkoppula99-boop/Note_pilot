@@ -47,13 +47,16 @@ No earlier NotePilot repository existed in any location available to the session
 
 ## 5. Blockers and dependencies
 
-| Dependency | Owner |
-|---|---|
-| Approval to install Python packages and FFmpeg on the owner's PC, and confirmation that the PC is personal, not employer-issued | Product owner |
-| Approval of each model download for P1-T2 (base 148 MB, small 486 MB, tiny 78.2 MB; see P1-T2_PROPOSAL.md section 4) | Product owner |
-| Consented test recordings with reference transcripts | Product owner |
-| Independent P1-T1 source-code review result | Orchestrator |
-| Live Groq requests: not authorised in P1-T2 (D-29) | - |
+| Dependency | Owner | Status |
+|---|---|---|
+| P1-T1 source-code review | Orchestrator | Complete, no blockers (reported by owner 2026-12-10) |
+| Personal laptop, one NotePilot folder, package installation, portable FFmpeg | Product owner | Authorised 2026-12-10 |
+| Whisper Base download (148 MB) | Product owner | Approved 2026-12-10 |
+| Project files on the laptop: the bridge was offline, so the owner extracts the delivered zip (ISS-012) | Product owner | Open |
+| Python 64-bit 3.11/3.12/3.13 present on the laptop (setup stops if not; installing Python needs separate approval) | Product owner | Unknown |
+| 3-5 authorised, non-confidential recordings with hand-checked references (eval/datasets/README.md) | Product owner | Open |
+| Whisper Small download (486 MB) | Product owner | Not yet requested (after Base benchmark) |
+| Live Groq requests | - | Not authorised in P1-T2 (D-29) |
 
 ## 6. P1-T2 steps (Review 006 execution sequence)
 
@@ -70,6 +73,6 @@ No earlier NotePilot repository existed in any location available to the session
 | 11. Regression tests | Linux: 109 passed (Python 3.11, 3.12 and 3.13). Windows: pending |
 | 12. Updated review bundle | Delivered with this update (code); results to follow |
 
-## 7. Next proposed task
+## 7. Next action
 
-P1-T2: local faster-whisper provider, CPU-only INT8, with benchmarks. Proposal: docs/P1-T2_PROPOSAL.md. Not started. It cannot start until the orchestrator completes the P1-T1 source-code review and the owner approves the items in section 10 of the proposal.
+Owner runs scripts/windows/01-setup.ps1, 02-download-model.ps1 -Size base and 03-run-tests.ps1 on the laptop and shares the run-logs folder. Then the first authorised recording (04) and the Base benchmark (05).
