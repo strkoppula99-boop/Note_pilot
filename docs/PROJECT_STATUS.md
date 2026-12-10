@@ -47,7 +47,7 @@ No earlier NotePilot repository existed in any location available to the session
 | Dependency | Owner |
 |---|---|
 | Approval to install Python packages and FFmpeg on the owner's PC, and confirmation that the PC is personal, not employer-issued | Product owner |
-| Approval of model downloads for the next task (faster-whisper models; small is about 0.5 GB [Assumption - Subject to Verification]) | Product owner |
+| Approval of each model download for P1-T2 (base 148 MB, small 486 MB, tiny 78.2 MB; see P1-T2_PROPOSAL.md section 4) | Product owner |
 | Consented test recordings with reference transcripts | Product owner |
 | Approval of a live Groq free-tier test, with Zero Data Retention switched on in the Groq console | Product owner |
 
