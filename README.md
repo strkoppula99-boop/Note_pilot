@@ -1,0 +1,45 @@
+# NotePilot AI
+
+Personal, local-first meeting assistant. Current state: P1-T1 transcription foundation (version 0.1.0). It validates and normalises recordings, transcribes them through a provider interface, records usage in a local ledger and scores transcripts with WER.
+
+There is no real local speech recogniser yet. The `fake` provider is deterministic test output, and the `groq` provider is a cloud service that is off unless you pass `--allow-cloud`.
+
+## Requirements
+
+- Python 3.11 or newer
+- FFmpeg and ffprobe on PATH (or set `NOTEPILOT_FFMPEG` / `NOTEPILOT_FFPROBE`)
+
+## Install (Windows PowerShell; not yet tested on Windows, see ISS-001)
+
+```
+py -3.11 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -e ".[dev]"
+python -m pytest
+```
+
+Linux/macOS: `python3 -m venv .venv && . .venv/bin/activate && pip install -e ".[dev]" && python -m pytest`
+
+## Commands
+
+```
+notepilot validate meeting.m4a
+notepilot transcribe meeting.m4a                       # fake provider, local
+notepilot transcribe meeting.m4a --fake-text ref.txt   # fake provider returns given text
+notepilot transcribe meeting.m4a --provider groq --allow-cloud --language en
+notepilot wer --ref ref.txt --hyp output/meeting.transcript.json
+notepilot ledger --recent 10
+notepilot providers
+```
+
+Groq use needs `GROQ_API_KEY` in the environment. Use it only for recordings you are authorised to send outside your PC. Enable Zero Data Retention in the Groq console first.
+
+Exit codes: 0 ok, 1 other, 2 invalid input, 3 cloud consent required, 4 quota or rate limit, 5 provider error, 6 FFmpeg problem.
+
+## Local data
+
+Everything is written under `./data` (cache, normalised audio, raw provider responses, ledger) and `./output` (exported transcripts). These contain meeting content. Both are gitignored.
+
+## Documents
+
+See `docs/`: PROJECT_STATUS, DECISION_LOG, PRODUCT_REQUIREMENTS, ARCHITECTURE, TECH_STACK_DECISIONS, DEVELOPMENT_ROADMAP, SECURITY_REQUIREMENTS, EVALUATION_FRAMEWORK, COST_ANALYSIS, ISSUE_TRACKER, CHANGELOG.

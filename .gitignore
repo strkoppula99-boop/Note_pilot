@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+build/
+dist/
+
+# Secrets - never commit
+.env
+*.key
+
+# Local data: recordings, transcripts, caches, ledger
+data/
+*.wav
+*.mp3
+*.m4a
+*.mp4
+*.flac
+*.webm
+*.sqlite3
+eval/datasets/**/audio/
