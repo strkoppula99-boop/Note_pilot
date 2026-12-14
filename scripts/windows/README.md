@@ -10,6 +10,7 @@ Run each script from the NotePilot project folder in PowerShell, in order. Each 
 | 3 | `... 03-run-tests.ps1` | No | - |
 | 4 | `... 04-first-transcription.ps1 -Audio <clip> -Reference <txt>` | No | Recording must be authorised and non-confidential |
 | 5 | `... 05-benchmark.ps1 -Manifest eval\datasets\<set>\manifest.json -Models base` | No | Same |
+| 6 | `... 06-web.ps1 [-Port 8765] [-MinFreeRamGb 0.5]` - local web page | No | Same |
 
 Small (486 MB) and Tiny (78.2 MB) cannot be downloaded until their approval is recorded in `docs/DECISION_LOG.md` and in `src/notepilot/localmodels.py`.
 

@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased - 2026-12-14 (first run on Windows; not yet reviewed)
+
+Fixed
+- Local transcription failed on Python 3.12/3.13 with `TypeError: open() got an unexpected keyword argument 'metadata_errors'`: the win-py312/313 locks pin PyAV 19.0.2, which faster-whisper 1.2.1 cannot use to open files (the py311 lock pins 18.1.1). The worker now reads the canonical 16 kHz mono PCM WAV with the standard library and passes samples to faster-whisper; other inputs are passed through unchanged. Tests: `test_worker_passes_canonical_wav_as_float_samples_not_a_path`, `test_worker_passes_non_canonical_audio_through_as_path`.
+- Manifests, reference texts and `--fake-text` files saved with a UTF-8 byte-order mark (Windows PowerShell 5.1, older Notepad) were rejected or scored with a stray character. Read with `utf-8-sig`. Tests: `test_manifest_and_reference_with_utf8_bom_are_accepted`, `test_wer_load_text_strips_utf8_bom`.
+- `.gitignore` did not cover `output/` (exported transcripts, although the README said it did), `run-logs/`, `tools/` or `*.ogg`.
+
+Added
+- Local web page: `python -m notepilot.web` or `scripts/windows/06-web.ps1`. Binds to 127.0.0.1 only, offline providers only (no cloud), standard library only, no external assets, Host-header and custom-header checks, one job at a time, uploads deleted after each run. Tests: `tests/test_web.py` (19).
+- Tests: 132 (was 109). Run on Windows 11, Python 3.12.10, FFmpeg 9.0.2: 132 passed.
+
+Verified on Windows 11 (2026-12-14): setup script, test script, Base model download and hash verification, offline transcription of two synthetic text-to-speech clips (WER 9.5% and 14.3%), benchmark, web page. [Not Tested]: real human speech, `02-download-model.ps1` itself (the CLI was run directly), Ctrl+C handling.
+
 ## 0.2.0 - 2026-12-10 (P1-T2, in progress; not yet run on the laptop)
 
 Added

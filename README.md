@@ -35,9 +35,10 @@ notepilot models download base            # shows the plan; add --yes to downloa
 notepilot transcribe meeting.m4a --provider local-whisper --model base   # offline, CPU
 notepilot benchmark --manifest eval/datasets/pilot/manifest.json --model base
 notepilot integrity
+python -m notepilot.web                   # local web page at http://127.0.0.1:8765 (offline providers only)
 ```
 
-On Windows, use the scripts in `scripts/windows/` (see its README).
+On Windows, use the scripts in `scripts/windows/` (see its README). `scripts\windows\06-web.ps1` starts the web page; add `-MinFreeRamGb 0.5` if the free-RAM pre-check refuses on a busy PC (Base peaked at 0.32 GB in testing).
 
 Groq use needs `GROQ_API_KEY` in the environment. Use it only for recordings you are authorised to send outside your PC. Enable Zero Data Retention in the Groq console first.
 

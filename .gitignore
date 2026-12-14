@@ -29,3 +29,12 @@ eval/results/
 eval/datasets/**/*.wav
 eval/datasets/**/*.mp3
 eval/datasets/**/*.m4a
+
+# Exported transcripts, run logs, portable tools, intermediate audio (added 2026-12-14)
+output/
+run-logs/
+tools/
+*.ogg
+# Local synthetic demo material
+demo/
+.claude/
