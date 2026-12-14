@@ -40,8 +40,8 @@ class FakeRecorder:
 def app(tmp_path, monkeypatch, settings):
     try:
         root = tk.Tk()
-    except tk.TclError:
-        pytest.skip("no display")
+    except tk.TclError as exc:
+        pytest.skip(f"no display: {exc}")
     root.withdraw()
     monkeypatch.setenv("NOTEPILOT_MEETINGS_DIR", str(tmp_path / "meetings"))
     monkeypatch.setattr(agent_mod, "DualRecorder", FakeRecorder)

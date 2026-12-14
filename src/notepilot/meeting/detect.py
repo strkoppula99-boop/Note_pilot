@@ -18,9 +18,12 @@ Any application counts as a call (product owner decision), except an ignore list
 
 from __future__ import annotations
 
+import json
 import os
+import subprocess
 import sys
 import threading
+import time
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from pathlib import PureWindowsPath
@@ -163,11 +166,12 @@ def _qword(key: object, value: str) -> int | None:  # pragma: no cover - Windows
         return None
 
 
-def current_mic_users(ignore: Iterable[str] = DEFAULT_IGNORE) -> list[MicUser]:
+def current_mic_users(ignore: Iterable[str] = DEFAULT_IGNORE, ignore_pid: int | None = None) -> list[MicUser]:
     """Apps using a microphone now: audio sessions first, registry second, merged by executable."""
     if os.name != "nt":
         return []
-    users = {u.executable: u for u in parse_sessions(read_capture_sessions(), ignore=ignore, own_pid=os.getpid())}
+    sessions = parse_sessions(read_capture_sessions(), ignore=ignore, own_pid=ignore_pid or os.getpid())
+    users = {u.executable: u for u in sessions}
     for u in parse_entries(read_registry_entries(), ignore=ignore, own_exe=sys.executable):
         users.setdefault(u.executable, MicUser(key=u.executable, name=u.name, executable=u.executable))
     return list(users.values())
@@ -203,3 +207,92 @@ class CallWatcher(threading.Thread):
 
     def stop(self) -> None:
         self._halt.set()
+
+
+class IsolatedSource:
+    """Runs detection in a child process (`python -m notepilot.meeting.detect --watch`).
+
+    Reading audio sessions goes through COM (comtypes). On 2026-12-14 a COM object released on the
+    wrong thread crashed the whole app (access violation in _ctypes) in the middle of a recording.
+    In a child process such a crash only restarts detection; the recording is not affected.
+    While the child restarts, the last known state is kept, so a detector crash never looks like
+    "the call ended".
+    """
+
+    RESTART_DELAY = 3.0
+
+    def __init__(self, interval: float = 2.0, command: list[str] | None = None):
+        self.interval = interval
+        self.command = command or [sys.executable, "-m", "notepilot.meeting.detect", "--watch",
+                                   "--interval", str(interval), "--ignore-pid", str(os.getpid())]
+        self.latest: list[MicUser] = []
+        self.restarts = -1
+        self._proc: subprocess.Popen[str] | None = None
+        self._last_start = 0.0
+        self._lock = threading.Lock()
+
+    def _start(self) -> None:
+        self.restarts += 1
+        self._last_start = time.monotonic()
+        flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+        self._proc = subprocess.Popen(self.command, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                                      stderr=subprocess.DEVNULL, text=True, encoding="utf-8", creationflags=flags)
+        threading.Thread(target=self._read, args=(self._proc,), daemon=True, name="notepilot-detect-reader").start()
+
+    def _read(self, proc: subprocess.Popen[str]) -> None:
+        assert proc.stdout is not None
+        for line in proc.stdout:
+            try:
+                users = [MicUser(**u) for u in json.loads(line)]
+            except (ValueError, TypeError):
+                continue
+            with self._lock:
+                self.latest = users
+
+    def __call__(self) -> list[MicUser]:
+        alive = self._proc is not None and self._proc.poll() is None
+        if not alive and time.monotonic() - self._last_start >= self.RESTART_DELAY:
+            if self._proc is not None:
+                print(f"call detection helper exited ({self._proc.returncode}); restarting", file=sys.stderr)
+            self._start()
+        with self._lock:
+            return list(self.latest)
+
+    def close(self) -> None:
+        if self._proc is not None and self._proc.poll() is None:
+            self._proc.kill()
+            self._proc.wait(timeout=5)
+
+
+def _watch(interval: float, ignore_pid: int | None) -> int:  # pragma: no cover - runs in the child process
+    """Child process: print the current microphone users as one JSON line per interval.
+    Ends when the parent closes the pipe or disappears."""
+    import psutil
+
+    while ignore_pid is None or psutil.pid_exists(ignore_pid):
+        try:
+            users = current_mic_users(ignore_pid=ignore_pid)
+        except Exception as exc:  # noqa: BLE001 - report nothing new for this poll, keep running
+            print(f"detect: {type(exc).__name__}: {exc}", file=sys.stderr)
+            time.sleep(interval)
+            continue
+        try:
+            print(json.dumps([u.__dict__ for u in users]), flush=True)
+        except (BrokenPipeError, OSError):
+            return 0
+        time.sleep(interval)
+    return 0
+
+
+if __name__ == "__main__":  # pragma: no cover
+    import argparse
+
+    ap = argparse.ArgumentParser(description="Print applications using the microphone.")
+    ap.add_argument("--watch", action="store_true")
+    ap.add_argument("--interval", type=float, default=2.0)
+    ap.add_argument("--ignore-pid", type=int, default=None)
+    a = ap.parse_args()
+    if a.watch:
+        sys.exit(_watch(a.interval, a.ignore_pid))
+    print(json.dumps([u.__dict__ for u in current_mic_users()], indent=2))
+

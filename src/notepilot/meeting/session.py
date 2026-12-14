@@ -168,6 +168,38 @@ def regenerate_notes(folder: Path, chat: Any = None, progress: Progress = lambda
     return meta
 
 
+def recorded_seconds(folder: Path) -> float:
+    """Audio saved so far, from the longest raw or finished track."""
+    from notepilot.meeting.recorder import SAMPLE_RATE, TRACKS
+
+    best = 0
+    for name in TRACKS:
+        for path, header in ((folder / f"{name}.pcm", 0), (folder / f"{name}.wav", 44)):
+            if path.is_file():
+                best = max(best, path.stat().st_size - header)
+    return best / (2 * SAMPLE_RATE)
+
+
+def interrupted_meetings(root: Path | None = None) -> list[Path]:
+    """Meetings still marked "recording" or "processing" that have saved audio: the app ended
+    before they were finished (crash, power loss). Call only when this app is not recording."""
+    out = []
+    root = root or meetings_dir()
+    if not root.is_dir():
+        return out
+    for folder in sorted(root.iterdir()):
+        meta_file = folder / "meta.json"
+        if not meta_file.is_file():
+            continue
+        try:
+            status = json.loads(meta_file.read_text(encoding="utf-8")).get("status")
+        except ValueError:
+            continue
+        if status in ("recording", "processing") and recorded_seconds(folder) > 0.5:
+            out.append(folder)
+    return out
+
+
 def list_meetings(root: Path | None = None) -> list[dict[str, Any]]:
     root = root or meetings_dir()
     out = []

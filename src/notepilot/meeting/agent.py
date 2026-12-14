@@ -11,19 +11,27 @@
 from __future__ import annotations
 
 import argparse
+import json
 import queue
 import socket
 import threading
 import tkinter as tk
 import webbrowser
 from pathlib import Path
-from tkinter import ttk
+from tkinter import messagebox, ttk
 from typing import Any
 
 from notepilot.config import Settings
-from notepilot.meeting.detect import CallWatcher, MicUser
+from notepilot.meeting.detect import CallWatcher, IsolatedSource, MicUser
 from notepilot.meeting.recorder import DualRecorder
-from notepilot.meeting.session import new_meeting_folder, process_meeting, write_meta
+from notepilot.meeting.session import (
+    interrupted_meetings,
+    meetings_dir,
+    new_meeting_folder,
+    process_meeting,
+    recorded_seconds,
+    write_meta,
+)
 
 WEB_PORT = 8765
 END_GRACE_SECONDS = 15
@@ -64,9 +72,32 @@ class Agent:
         self.busy = False
         self.web_url = start_web(settings)
         self._build_main()
-        self.watcher = CallWatcher(lambda u: self.events.put(("start", u)), lambda u: self.events.put(("stop", u)))
+        self.detector = IsolatedSource()
+        self.watcher = CallWatcher(lambda u: self.events.put(("start", u)), lambda u: self.events.put(("stop", u)),
+                                   source=self.detector)
         self.watcher.start()
         self.root.after(300, self._pump)
+        self.root.after(1500, self._offer_recovery)
+
+    # -- recordings interrupted by a crash or power loss ---------------------------------
+    def _offer_recovery(self) -> None:
+        if self.busy or self.recorder:
+            return
+        for folder in interrupted_meetings(meetings_dir()):
+            meta = json.loads((folder / "meta.json").read_text(encoding="utf-8"))
+            seconds = recorded_seconds(folder)
+            when = meta.get("started_local", folder.name)
+            if messagebox.askyesno(
+                    "NotePilot - interrupted recording",
+                    f"A recording stopped unexpectedly ({meta.get('app', 'meeting')}, {when}, "
+                    f"{int(seconds // 60)} min {int(seconds % 60)} s saved).\n\nWrite notes from what was saved?",
+                    parent=self.root):
+                write_meta(folder, duration_seconds=round(seconds, 1), interrupted=True)
+                self.busy = True
+                self._set_status("Writing notes from the interrupted recording...")
+                threading.Thread(target=self._process, args=(folder,), daemon=True, name="notepilot-process").start()
+                return  # one at a time; the next is offered after this one finishes
+            write_meta(folder, status="interrupted")
 
     # -- main window ---------------------------------------------------------------------
     def _build_main(self) -> None:
@@ -254,6 +285,7 @@ class Agent:
 
     def _on_done(self, meta: dict[str, Any]) -> None:
         self.busy = False
+        self.root.after(1000, self._offer_recovery)
         if meta.get("status") == "ready":
             extra = f" ({meta['notes_error']})" if meta.get("notes_error") else ""
             self._set_status(f"Notes ready: {meta.get('title', meta['id'])}{extra}")
@@ -278,6 +310,7 @@ class Agent:
             self.root.after(1000, self._quit_when_idle)
             return
         self.watcher.stop()
+        self.detector.close()
         self.root.destroy()
 
 

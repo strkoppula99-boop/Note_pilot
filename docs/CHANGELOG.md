@@ -8,6 +8,10 @@ Added
 - `requirements/win-py312-notes.lock` (soundcard, pycaw and dependencies, hash-pinned).
 - Tests: 167 (was 132).
 
+Fixed (2026-12-14, found in first real use)
+- The app crashed during a meeting after about 1.5 minutes of recording (Windows Application Error: python.exe, _ctypes.pyd, 0xc0000005). The crash came from call detection reading Windows audio sessions through COM (comtypes) inside the app process. Detection now runs in a separate helper process (`python -m notepilot.meeting.detect --watch`); if it crashes it is restarted and the last state is kept, so recording continues and no false "call ended" is raised. Tested by killing the helper during a call: recording state unchanged, helper restarted.
+- Interrupted recordings are no longer lost: on start the app finds meetings left in "recording" state with saved audio and asks whether to write notes from them.
+
 Verified on this PC (Windows 11, Python 3.12.10, 2026-12-14): real microphone and speaker capture (19.4 s and 19.5 s captured over 19.6 s), detection of a program opening the microphone (start and stop events), full pipeline on a synthetic two-voice 55 s meeting (processed in 51 s; all three action items and the open question correct after the rule check). [Not Tested]: a real Teams, Zoom or browser call; real human speech; meetings longer than one minute; echo removal with real speakers.
 
 ## Unreleased - 2026-12-14 (first run on Windows; not yet reviewed)

@@ -4,6 +4,7 @@ no real LLM: stand-ins replace soundcard and Ollama. Network stays blocked."""
 import json
 import math
 import struct
+import time
 import wave
 
 import numpy as np
@@ -288,3 +289,45 @@ def test_active_capture_sessions_are_calls():
                 ("chrome.exe", 8000, 1)]
     users = detect.parse_sessions(sessions, own_pid=7000)
     assert [(u.name, u.key) for u in users] == [("Microsoft Teams", "ms-teams"), ("Chrome (browser call)", "chrome")]
+
+
+def test_isolated_source_survives_a_crashing_helper(monkeypatch):
+    """The detection helper crashes after its first report: the last state is kept (no false
+    'call ended') and the helper is restarted."""
+    import sys
+    script = ("import json,sys,os\n"
+              "print(json.dumps([{'key':'ms-teams','name':'Microsoft Teams','executable':'ms-teams'}]),flush=True)\n"
+              "os._exit(3)\n")
+    src = detect.IsolatedSource(command=[sys.executable, "-c", script])
+    monkeypatch.setattr(detect.IsolatedSource, "RESTART_DELAY", 0.2)
+    try:
+        src()
+        deadline = time.time() + 10
+        while not src.latest and time.time() < deadline:
+            time.sleep(0.05)
+        assert [u.name for u in src()] == ["Microsoft Teams"]
+        while src.restarts < 2 and time.time() < deadline:
+            src()
+            time.sleep(0.1)
+        assert src.restarts >= 2
+        assert [u.name for u in src()] == ["Microsoft Teams"]
+    finally:
+        src.close()
+
+
+def test_interrupted_recording_is_found_and_processed(tmp_path, settings):
+    folder = tmp_path / "20261214-144556-microsoft-teams"
+    folder.mkdir()
+    session.write_meta(folder, id=folder.name, app="Microsoft Teams", status="recording")
+    _tone_wav(tmp_path / "t.wav", 2.0, 0.3)
+    import wave
+    with wave.open(str(tmp_path / "t.wav")) as w:
+        assert w.getframerate() == 48000
+        (folder / "mic.pcm").write_bytes(w.readframes(w.getnframes()))
+    assert session.interrupted_meetings(tmp_path) == [folder]
+    assert abs(session.recorded_seconds(folder) - 2.0) < 0.05
+    meta = session.process_meeting(folder, settings, provider=FakeProvider(script="hello team"),
+                                   chat=lambda m, s: json.dumps({"title": "t", "summary": [], "key_points": [],
+                                                                 "decisions": [], "action_items": [], "open_questions": []}))
+    assert meta["status"] == "ready" and not (folder / "mic.pcm").exists()
+    assert session.interrupted_meetings(tmp_path) == []
