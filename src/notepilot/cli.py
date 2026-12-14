@@ -103,7 +103,7 @@ def _cmd_validate(args: argparse.Namespace, settings: Settings) -> int:
 
 
 def _cmd_transcribe(args: argparse.Namespace, settings: Settings) -> int:
-    script = args.fake_text.read_text(encoding="utf-8") if args.fake_text else None
+    script = args.fake_text.read_text(encoding="utf-8-sig") if args.fake_text else None
     provider = build_provider(args.provider, allow_cloud=args.allow_cloud, fake_script=script, settings=settings)
     if provider.is_cloud:
         print(f"NOTICE: audio from '{args.file.name}' will be sent to {provider.name} (cloud) "

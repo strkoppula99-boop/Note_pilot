@@ -98,6 +98,32 @@ def _segments_to_dicts(segments: Any) -> list[dict[str, Any]]:
     return out
 
 
+CANONICAL_RATE = 16_000
+
+
+def _load_audio(audio_path: str) -> Any:
+    """Return canonical audio (16 kHz mono 16-bit PCM WAV) as float32 samples.
+
+    faster-whisper 1.2.1 decodes file paths with ``av.open(..., metadata_errors=...)``;
+    PyAV 19 removed that argument, so path decoding fails with the win-py312/313 locks.
+    The pipeline always hands local providers the canonical WAV, which the standard
+    library can read exactly. Any other input is passed through as a path unchanged.
+    """
+    import wave
+
+    try:
+        with wave.open(audio_path, "rb") as w:
+            if (w.getnchannels(), w.getsampwidth(), w.getframerate(), w.getcomptype()) != (
+                1, 2, CANONICAL_RATE, "NONE"):
+                return audio_path
+            frames = w.readframes(w.getnframes())
+    except (OSError, wave.Error, EOFError):
+        return audio_path
+    import numpy as np
+
+    return np.frombuffer(frames, dtype="<i2").astype(np.float32) / 32768.0
+
+
 def run(request: dict[str, Any], model_factory: Any = None) -> dict[str, Any]:
     """Execute one job. `model_factory` is injectable for tests (no real model needed)."""
     cfg = request["config"]
@@ -120,10 +146,11 @@ def run(request: dict[str, Any], model_factory: Any = None) -> dict[str, Any]:
             result["load_seconds"] = round(time.perf_counter() - t0, 3)
             result["memory"]["rss_after_load_mb"] = _rss_mb()
 
+            audio = _load_audio(request["audio_path"])
             for index in range(int(request.get("passes", 1))):
                 t1 = time.perf_counter()
                 segments, info = model.transcribe(
-                    request["audio_path"],
+                    audio,
                     language=cfg["language"],
                     beam_size=cfg["beam_size"],
                     temperature=cfg["temperature"],

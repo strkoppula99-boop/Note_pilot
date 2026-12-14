@@ -242,3 +242,47 @@ def test_unknown_model_size_rejected(settings):
 def test_models_dir_setting(settings, tmp_path):
     s = replace(settings, models_dir=tmp_path / "m")
     assert localmodels.model_dir(s, "base") == tmp_path / "m" / "base"
+
+
+# -- canonical WAV is decoded in-process (PyAV 19 incompatibility, found 2026-12-14) ------
+def _write_wav(path, rate, channels, samples):
+    import struct
+    import wave
+
+    with wave.open(str(path), "wb") as w:
+        w.setnchannels(channels)
+        w.setsampwidth(2)
+        w.setframerate(rate)
+        w.writeframes(struct.pack(f"<{len(samples)}h", *samples))
+
+
+def _capture_audio_arg(tmp_path, wav):
+    seen = {}
+
+    class Recorder(StandInModel):
+        def transcribe(self, audio, **kwargs):
+            seen["audio"] = audio
+            return super().transcribe(audio, **kwargs)
+
+    request = {**_request(passes=1), "audio_path": str(wav)}
+    out = worker.run(request, model_factory=Recorder)
+    return out, seen["audio"]
+
+
+def test_worker_passes_canonical_wav_as_float_samples_not_a_path(tmp_path):
+    """faster-whisper 1.2.1 decodes file paths with av.open(metadata_errors=...), which
+    PyAV 19 (pinned in win-py312/313.lock) rejects. Canonical audio must bypass PyAV."""
+    np = pytest.importorskip("numpy")
+    wav = tmp_path / "canonical.wav"
+    _write_wav(wav, 16_000, 1, [0, 16384, -32768, 32767])
+    out, audio = _capture_audio_arg(tmp_path, wav)
+    assert out["status"] == "ok"
+    assert isinstance(audio, np.ndarray) and audio.dtype == np.float32
+    assert audio.tolist() == pytest.approx([0.0, 0.5, -1.0, 32767 / 32768])
+
+
+def test_worker_passes_non_canonical_audio_through_as_path(tmp_path):
+    wav = tmp_path / "other.wav"
+    _write_wav(wav, 44_100, 2, [0, 0, 1, 1])
+    _out, audio = _capture_audio_arg(tmp_path, wav)
+    assert audio == str(wav)

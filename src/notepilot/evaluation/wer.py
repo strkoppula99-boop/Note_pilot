@@ -62,7 +62,7 @@ def compute_wer(reference: str, hypothesis: str) -> WerResult:
 def load_text(path: Path) -> str:
     """Read plain text, or the text of a NotePilot transcript JSON."""
     path = Path(path)
-    raw = path.read_text(encoding="utf-8")
+    raw = path.read_text(encoding="utf-8-sig")
     if path.suffix.lower() == ".json":
         data = json.loads(raw)
         if isinstance(data, dict) and "segments" in data:

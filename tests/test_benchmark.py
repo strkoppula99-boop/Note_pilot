@@ -108,3 +108,22 @@ def test_benchmark_missing_model_is_reported(settings, dataset, tmp_path):
 
     with pytest.raises(ModelNotInstalledError):
         run_benchmark(dataset, ["base"], settings, out_dir=tmp_path / "out", runner=_runner)
+
+
+def test_manifest_and_reference_with_utf8_bom_are_accepted(settings, dataset, tmp_path):
+    """Windows PowerShell 5.1 `Set-Content -Encoding utf8` and older Notepad write a BOM."""
+    d = dataset.parent
+    for name in ("manifest.json", "ref.txt"):
+        (d / name).write_bytes(b"\xef\xbb\xbf" + (d / name).read_bytes())
+    install_fake_model(settings)
+    jp, _ = run_benchmark(dataset, ["base"], settings, out_dir=tmp_path / "out", runner=_runner)
+    first = json.loads(jp.read_text())["models"][0]["items"][0]
+    assert first["scores"]["normalised_wer"]["wer"] == 0.0
+
+
+def test_wer_load_text_strips_utf8_bom(tmp_path):
+    from notepilot.evaluation.wer import load_text
+
+    p = tmp_path / "ref.txt"
+    p.write_bytes(b"\xef\xbb\xbfShip it")
+    assert load_text(p) == "Ship it"

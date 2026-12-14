@@ -118,7 +118,7 @@ def _variant_audio(canonical: Path, variant: str, settings: Settings) -> Path:
 def _score(item: BenchmarkItem, base: Path, segments: list[dict[str, Any]]) -> dict[str, Any]:
     hyp_text = " ".join(s["text"].strip() for s in segments).strip()
     words = [w for s in segments for w in s["words"]]
-    ref_text = (base / item.reference).read_text(encoding="utf-8") if item.reference else ""
+    ref_text = (base / item.reference).read_text(encoding="utf-8-sig") if item.reference else ""
     scores: dict[str, Any] = {"hypothesis_words": len(hyp_text.split())}
     if ref_text.strip():
         norm = compute_wer(ref_text, hyp_text)
@@ -148,7 +148,7 @@ def run_benchmark(
     config_overrides: dict[str, Any] | None = None,
 ) -> tuple[Path, Path]:
     manifest_path = Path(manifest_path)
-    manifest = Manifest.model_validate_json(manifest_path.read_text(encoding="utf-8"))
+    manifest = Manifest.model_validate_json(manifest_path.read_text(encoding="utf-8-sig"))
     base = manifest_path.parent
     result_kind = "real-model" if runner is None else "test-double"
     if result_kind == "test-double" and Path(out_dir).resolve() == DEFAULT_RESULTS_DIR.resolve():
