@@ -24,5 +24,12 @@
 | SEC-14 | Existing credentials shall not be used merely because they are accessible. (Review 005) | Met: only `GROQ_API_KEY` supplied explicitly by the owner is read |
 | SEC-15 | Confidential meeting recordings shall not be inspected. (Review 005) | Met: no recordings received or opened |
 | SEC-16 | No software shall be installed on the owner's PC until the environment and the installation are explicitly authorised. (Review 005) | Met: nothing installed |
+| SEC-21 | Meeting recording shall start only after the user confirms it for that meeting. Detecting a call shall only ask. (Product owner, 2026-12-14) | Met: `meeting/agent.py` shows a prompt; recording starts on "Start taking notes". Test: `test_detect_ask_record_autostop_notes` |
+| SEC-22 | The prompt shall remind the user that everyone in the meeting must know about the recording and that recording must be allowed. The app shall not bypass any meeting platform's recording controls. | Met: consent text in the prompt; the app records only the PC's own microphone and speaker output, like any audio program. It does not join, control or read data from Teams or other platforms |
+| SEC-23 | Notes shall be generated locally. The LLM endpoint shall be on 127.0.0.1; there shall be no cloud fallback. | Met: `meeting/notes.py` uses Ollama at 127.0.0.1:11434 |
+| SEC-24 | Transcript text sent to the LLM shall be marked as data, and the LLM answer shall only be parsed into a fixed schema, never executed. Evidence IDs that do not exist in the transcript shall be removed and the item marked unverified. | Met: `test_transcript_is_sent_as_data_with_injection_warning`, `test_notes_are_parsed_and_evidence_is_verified` |
+| SEC-25 | Recorded audio, transcripts and notes are stored only under `output/meetings/` and are not committed. | Met: `.gitignore`. Not encrypted (see ISS-005) |
+
+Note (2026-12-14): SEC-13 to SEC-16 describe the earlier cloud-workspace phase. On 2026-12-14 the product owner directed setup and use on this Windows PC, including installation of Ollama (winget, per-user) and the local AI model qwen3:1.7b (1.4 GB).
 
 Known risk: local files under `data/` and `output/` are not encrypted (ISS-005). On a personal PC with disk encryption (BitLocker) this is acceptable for personal use [Assumption - Subject to Verification of BitLocker status].

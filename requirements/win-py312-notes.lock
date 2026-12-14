@@ -1,0 +1,9 @@
+# Meeting notes extra (audio capture), Windows, Python 3.12. Generated 2026-12-14 on Windows with:
+#   pip download --only-binary=:all: soundcard pycaw   (numpy and psutil already pinned in win-py312.lock)
+# Install: pip install --require-hashes --only-binary=:all: -r requirements/win-py312-notes.lock
+cffi==2.1.1 --hash=sha256:f53e442b08449d42821fa4a4fba000095af9f62742a500f978a9f557ec44339a
+numpy==2.5.5 --hash=sha256:919eb420662b0b4ba34889df503f3d5329775b0c1d5f7e5f5af4fba8315b1e30
+pycparser==3.12 --hash=sha256:a076f3f489b39b43ed13563a1dafe42447445bec2e294154ec5c57fcdda4c85e
+soundcard==0.4.6 --hash=sha256:ab44b8c1033ac6ec49c5d618ce096dab9b60c7d7a427c92bef15856e5ebb3e09
+comtypes==1.5.0 --hash=sha256:c648ed3b243b1eb3b7cb893a873d1b35104ca1c8922061f4b1efafeb255bacb5
+pycaw==20260927 --hash=sha256:d5b162a87536956af8dfa0fc53b1c77870a30706445ffd7f92a2ed184f65ddf4

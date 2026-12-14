@@ -11,6 +11,7 @@ Run each script from the NotePilot project folder in PowerShell, in order. Each 
 | 4 | `... 04-first-transcription.ps1 -Audio <clip> -Reference <txt>` | No | Recording must be authorised and non-confidential |
 | 5 | `... 05-benchmark.ps1 -Manifest eval\datasets\<set>\manifest.json -Models base` | No | Same |
 | 6 | `... 06-web.ps1 [-Port 8765] [-MinFreeRamGb 0.5]` - local web page | No | Same |
+| 7 | `... 07-notes-app.ps1 [-Language en] [-MinFreeRamGb 0.5]` - meeting notes app (detects calls, asks, records, writes notes) | No (Ollama runs locally) | Record only meetings you are allowed to record |
 
 Small (486 MB) and Tiny (78.2 MB) cannot be downloaded until their approval is recorded in `docs/DECISION_LOG.md` and in `src/notepilot/localmodels.py`.
 

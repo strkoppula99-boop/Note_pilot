@@ -93,3 +93,17 @@ Clearances given by the product owner in session on 2026-12-10:
 | D-35 | Transcript schema 1.1.0 adds optional `provider_run.engine_config`. 1.0.0 files still load. | Implemented; for review |
 | D-36 | Windows dependencies are installed from hash-pinned lock files (`requirements/win-py311.lock`, `win-py312.lock`, `win-py313.lock`), wheels only. | Implemented; for review |
 | D-37 | Model download approval is enforced in code (`localmodels.CATALOG[...].approved`). Only Base is enabled. | Implemented |
+
+## 2026-12-14 - Meeting notes app (product owner direction; not yet reviewed by the orchestrator)
+
+The product owner asked for a notes taker rather than a transcription tool: detect when a call starts, take notes, with clear audio. Answers given on 2026-12-14: ask before recording; local AI through Ollama; watch any app that uses the microphone.
+
+| ID | Decision | Status |
+|---|---|---|
+| D-48 | Call detection uses the Windows audio session list (capture sessions in the Active state), read every 2 s through pycaw/comtypes; the registry ConsentStore is a secondary source. The registry alone did not show a test program while it used the microphone. | Implemented; for review |
+| D-49 | On detection the app asks; it records only after the user clicks Start. "Not this time" suppresses the prompt until that app releases the microphone. When the app releases the microphone, recording stops after 15 s unless the user keeps it. | Implemented; for review |
+| D-50 | Two tracks are recorded: microphone ("You") and speaker loopback ("Others"), 48 kHz, written as raw PCM while recording (crash-safe), each transcribed separately. Lines the microphone picked up from the speakers are removed by text similarity. | Implemented; for review |
+| D-51 | Clear audio: FFmpeg high-pass, FFT noise reduction (microphone only) and dynamic loudness normalisation; raw tracks are kept; timing is unchanged. This departs from D-19 (no noise reduction) for the notes path only; the transcription path is unchanged. | Implemented; for review |
+| D-52 | Notes by qwen3:1.7b through Ollama (D-22), structured JSON output, temperature 0.1, unloaded after each meeting (low free RAM). Every decision and action item cites transcript lines. A rule-based check adds commitment sentences ("I will", "Priya will ... by Friday") the model missed and removes items based only on a question. | Implemented; for review |
+| D-53 | Audio capture and detection packages (soundcard, cffi, pycparser, pycaw, comtypes) are installed from a separate hash-pinned lock, `requirements/win-py312-notes.lock` (Python 3.12 only). | Implemented; py311/py313 locks not generated |
+

@@ -1,5 +1,13 @@
 # NotePilot AI
 
+**Meeting notes app (Windows):** `powershell -ExecutionPolicy Bypass -File scripts\windows\07-notes-app.ps1`.
+It watches for calls, asks "Take notes?", records you and the other participants on separate tracks,
+and when the call ends writes notes (summary, decisions, action items, open questions) on this PC with
+Whisper and a local AI model (Ollama, qwen3:1.7b). Notes open at http://127.0.0.1:8765/.
+One-time setup: `scripts\windows\01-setup.ps1`, `pip install --require-hashes -r requirements\win-py312-notes.lock`,
+Base model download, Ollama install and `ollama pull qwen3:1.7b`.
+Record only meetings where everyone knows and recording is allowed.
+
 Personal, local-first meeting assistant. Current state: P1-T1 transcription foundation (version 0.1.0). It validates and normalises recordings, transcribes them through a provider interface, records usage in a local ledger and scores transcripts with WER.
 
 The `local-whisper` provider (faster-whisper, CPU) runs offline once a model has been downloaded explicitly. The `fake` provider is deterministic test output, and the `groq` provider is a cloud service that is off unless you pass `--allow-cloud`.

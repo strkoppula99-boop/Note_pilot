@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased - 2026-12-14 (meeting notes app; not yet reviewed)
+
+Added
+- Meeting notes app: `scripts/windows/07-notes-app.ps1` (`python -m notepilot.meeting.agent`). Detects calls (any app using the microphone), asks before recording, records "You" (microphone) and "Others" (speaker loopback), cleans the audio, transcribes offline with Whisper Base, writes notes (summary, key points, decisions, action items with owner and due date, open questions) with the local qwen3:1.7b model through Ollama. Every decision and action item links to its place in the recording.
+- Web page: Meetings view (notes, audio with clickable timestamps, speaker-labelled transcript, copy and download) and "Notes from a recording" upload. The transcription view is kept as a second tab.
+- `requirements/win-py312-notes.lock` (soundcard, pycaw and dependencies, hash-pinned).
+- Tests: 167 (was 132).
+
+Verified on this PC (Windows 11, Python 3.12.10, 2026-12-14): real microphone and speaker capture (19.4 s and 19.5 s captured over 19.6 s), detection of a program opening the microphone (start and stop events), full pipeline on a synthetic two-voice 55 s meeting (processed in 51 s; all three action items and the open question correct after the rule check). [Not Tested]: a real Teams, Zoom or browser call; real human speech; meetings longer than one minute; echo removal with real speakers.
+
 ## Unreleased - 2026-12-14 (first run on Windows; not yet reviewed)
 
 Fixed

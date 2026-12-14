@@ -110,3 +110,49 @@ def test_wer_endpoint(app):
 ])
 def test_safe_filename(raw, expected):
     assert web.safe_filename(raw) == expected
+
+
+# -- meetings ---------------------------------------------------------------------------------
+NOTES_ANSWER = {"title": "Weekly sync", "summary": ["Talked about release."], "key_points": [], "decisions": [],
+                "action_items": [{"task": "Ship", "owner": None, "due": "Thursday", "evidence": ["S0001"]}],
+                "open_questions": []}
+
+
+@pytest.fixture()
+def mapp(settings, tmp_path):
+    from notepilot.stt.fake import FakeProvider
+
+    return web.WebApp(settings, provider_factory=lambda name, **kw: FakeProvider(script="we ship on thursday"),
+                      meetings_root=tmp_path / "meetings", notes_chat=lambda m, s: json.dumps(NOTES_ANSWER))
+
+
+def test_notes_from_upload_then_list_view_and_audio(mapp, media_dir):
+    resp = mapp.handle("POST", "/api/notes?filename=standup.wav&language=en", POST, (media_dir / "tone.wav").read_bytes())
+    assert resp[0] == 200, resp[2]
+    mid = body(resp)["meta"]["id"]
+    listing = body(mapp.handle("GET", "/api/meetings", LOCAL, None))["meetings"]
+    assert listing[0]["id"] == mid and listing[0]["title"] == "Weekly sync"
+    detail = body(mapp.handle("GET", f"/api/meetings/{mid}", LOCAL, None))
+    assert detail["notes"]["action_items"][0]["due"] == "Thursday"
+    assert detail["transcript"][0]["speaker"] == "Speaker" and detail["has_audio"]
+    full = mapp.handle("GET", f"/api/meetings/{mid}/audio", LOCAL, None)
+    part = mapp.handle("GET", f"/api/meetings/{mid}/audio", {**LOCAL, "Range": "bytes=0-99"}, None)
+    assert full[0] == 200 and part[0] == 206 and part[2] == full[2][:100]
+    assert part[1]["Content-Range"] == f"bytes 0-99/{len(full[2])}"
+    md = mapp.handle("GET", f"/api/meetings/{mid}/notes.md", LOCAL, None)
+    assert md[0] == 200 and b"| Ship | - | Thursday |" in md[2]
+    assert not list((mapp.meetings_root / mid).glob("upload.*"))  # uploaded original removed
+
+
+@pytest.mark.parametrize("path", ["/api/meetings/..%2F..%2Fsecrets", "/api/meetings/../../etc",
+                                  "/api/meetings/20261214-100000-nope", "/api/meetings/20261214-100000-x/../../a"])
+def test_meeting_paths_cannot_escape_or_guess(mapp, path):
+    assert mapp.handle("GET", path, LOCAL, None)[0] == 404
+
+
+def test_notes_upload_rejects_bad_input(mapp):
+    assert mapp.handle("POST", "/api/notes?filename=a.txt", POST, b"x")[0] == 400
+    assert mapp.handle("POST", "/api/notes?filename=a.wav", POST, b"")[0] == 400
+    assert mapp.handle("POST", "/api/notes?filename=a.wav", LOCAL, b"RIFF")[0] == 403
+    bad = mapp.handle("POST", "/api/notes?filename=a.wav", POST, b"RIFF0000WAVEjunk")
+    assert bad[0] == 422 and body(bad)["meta"]["status"] == "failed"
